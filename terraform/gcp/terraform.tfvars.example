@@ -43,3 +43,15 @@ image_tag = "latest"
 # failure that is INVISIBLE from the client, since the stream keeps returning
 # 200 and sending keepalives either way (see CC-252).
 # sse_alert_email = "you@yourdomain"
+
+# Per-role AI model overrides. Empty/absent = the api's own registry defaults.
+# Five roles declare `openai:gpt-5`, which OpenAI has deprecated, so a fresh
+# deployment that uses them wants an override here. Values may cross providers.
+# ai_model_overrides = {
+#   SCORE_MODEL        = "openai:gpt-4o"
+#   ANSWER_MODEL       = "openai:gpt-4o"
+#   COVER_LETTER_MODEL = "openai:gpt-4o"
+#   SUMMARY_MODEL      = "openai:gpt-4o"
+#   JOB_MATCHER_MODEL  = "openai:gpt-4o"
+#   JOB_PARSER_MODEL   = "anthropic:claude-haiku-4-5"
+# }

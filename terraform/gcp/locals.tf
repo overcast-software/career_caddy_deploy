@@ -62,22 +62,24 @@ locals {
   # nearly everything and it is expensive in a way that produces no error.
   lb_services = {
     api = {
-      image     = local.images.api
-      command   = null # image entrypoint: migrate + gunicorn
-      port      = 8000
-      cpu       = "1"
-      memory    = "1Gi"
+      image   = local.images.api
+      command = null # image entrypoint: migrate + gunicorn
+      port    = 8000
+      cpu     = "1"
+      memory  = "1Gi"
       # min_scale=1 kept an instance warm for snappy first hits, but even the
       # throttled idle rate is ~$10/mo — for traffic that is ~zero real users
       # (2026-09-03 cost-down). Cold start is a few seconds on the first request
       # after idle; acceptable until there are users to feel it.
-      min_scale = 0
-      max_scale = 4
-      cpu_idle  = true
+      min_scale   = 0
+      max_scale   = 4
+      cpu_idle    = true
       timeout     = "300s"
       uses_db     = true
       health_path = "/api/v1/healthcheck/"
-      environment = merge(local.django_common, {
+      # var.ai_model_overrides last so a role override wins outright; nothing
+      # else here sets a *_MODEL key. Empty by default — see variables.tf.
+      environment = merge(local.django_common, var.ai_model_overrides, {
         CORS_ALLOWED_ORIGINS = "https://${local.hosts.app}"
         CSRF_TRUSTED_ORIGINS = "https://${local.hosts.app}"
         FRONTEND_URL         = "https://${local.hosts.app}"

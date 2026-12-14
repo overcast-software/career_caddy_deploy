@@ -83,7 +83,10 @@ resource "google_cloud_run_v2_service" "tasks" {
         # CC-204: the tasks service's resume_parse_job worker READS the uploaded
         # blob from the same Wasabi bucket, so it needs the plain bucket env too
         # (local.wasabi_env is empty when the feature is off).
-        for_each = merge(local.django_common, {
+        # var.ai_model_overrides: score / summary / answer / cover-letter /
+        # job-match / parse workers all run here, so this is the service where
+        # a deprecated default actually 404s. Empty by default.
+        for_each = merge(local.django_common, var.ai_model_overrides, {
           GUNICORN_HOST             = "0.0.0.0"
           SA_SCHEMA_ON_POST_MIGRATE = "False"
           SCRAPING_ENABLED          = "False"
