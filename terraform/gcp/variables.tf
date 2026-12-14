@@ -141,3 +141,33 @@ variable "sse_alert_email" {
   type        = string
   default     = ""
 }
+
+# AI model overrides — see the role registry in api `job_hunting/lib/ai_client.py`.
+#
+# Each AI role resolves its model from an env var, falling back to a default
+# declared in that registry. Five roles (ANSWER_MODEL, COVER_LETTER_MODEL,
+# SUMMARY_MODEL, JOB_MATCHER_MODEL, SCORE_MODEL) declare `openai:gpt-5`, which
+# OpenAI has deprecated — a role left on it fails at call time with a 404
+# naming the model, not with anything about configuration.
+#
+# THE DEFAULT IS DELIBERATE AND STAYS. It states what the role is MEANT to run
+# on; restoring the option is an account change, not a code change (Doug,
+# 2026-12-12). The substitute is config, which is this variable.
+#
+# Empty map = every role uses its registry default, so a self-hoster needs
+# none of this. Keys are the role's env var; values are "provider:model" and
+# may cross providers.
+#
+#   ai_model_overrides = {
+#     SCORE_MODEL      = "openai:gpt-4o"
+#     JOB_PARSER_MODEL = "anthropic:claude-haiku-4-5"
+#   }
+#
+# Set real values in the gitignored terraform.tfvars. Reaches `api` and
+# `tasks`, the two services that run AI roles. `chat` has its own CHAT_MODEL
+# in run.tf and `events` runs no AI at all.
+variable "ai_model_overrides" {
+  description = "Per-role model overrides keyed by the role's env var, e.g. { SCORE_MODEL = \"openai:gpt-4o\" }. Empty = each role uses the api registry default."
+  type        = map(string)
+  default     = {}
+}
