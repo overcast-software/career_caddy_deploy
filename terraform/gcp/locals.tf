@@ -107,7 +107,9 @@ locals {
         # separately in run.tf; these are the plain bucket/endpoint/region vars.
       local.wasabi_env)
       secret_keys = concat(
-        ["SECRET_KEY", "DATABASE_URL", "OPENAI_API_KEY", "EMAIL_HOST_PASSWORD"],
+        # LOGFIRE_TOKEN (CC-231) is optional like the AI keys — run.tf:79 only
+        # wires keys whose secret exists, so an unset var provisions nothing.
+        ["SECRET_KEY", "DATABASE_URL", "OPENAI_API_KEY", "EMAIL_HOST_PASSWORD", "LOGFIRE_TOKEN"],
         local.wasabi_secret_keys, # CC-204: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY
       )
     }
@@ -135,7 +137,7 @@ locals {
       uses_db     = true
       health_path = "/healthz"
       environment = merge(local.django_common, { SA_SCHEMA_ON_POST_MIGRATE = "False" })
-      secret_keys = ["SECRET_KEY", "DATABASE_URL"]
+      secret_keys = ["SECRET_KEY", "DATABASE_URL", "LOGFIRE_TOKEN"] # LOGFIRE_TOKEN optional (CC-231)
     }
     frontend = {
       image       = local.images.frontend
